@@ -882,6 +882,33 @@ previous_track() {
 
 # Stop background music
 stop_music() {
+    # Order matters (#25): stop the playback loop BEFORE its GStreamer child.
+    # Killing gst-launch first made the loop see the exit and react (stream
+    # mode logged "Stream disconnected (exit 143), reconnecting...", playlist
+    # mode moved on and launched the next track) until it was killed too.
+    rm -f "$STATUS_FILE"
+
+    if [ -f "$PID_FILE" ]; then
+        local pid=$(cat "$PID_FILE")
+        if [ -n "$pid" ] && ps -p "$pid" > /dev/null 2>&1; then
+            echo "Stopping background music loop (PID: $pid)..."
+            # Collect children now: once the loop exits they are reparented
+            # and pkill -P can no longer find them
+            local children=$(pgrep -P "$pid" 2>/dev/null)
+            kill "$pid" 2>/dev/null
+            [ -n "$children" ] && kill $children 2>/dev/null
+
+            local count=0
+            while ps -p "$pid" > /dev/null 2>&1 && [ $count -lt 20 ]; do
+                sleep 0.1
+                count=$((count + 1))
+            done
+            ps -p "$pid" > /dev/null 2>&1 && kill -9 "$pid" 2>/dev/null
+            [ -n "$children" ] && kill -9 $children 2>/dev/null
+            echo "Background music loop stopped"
+        fi
+    fi
+
     echo "Stopping all background music GStreamer processes..."
     kill_bgmusic_gst
 
@@ -891,26 +918,6 @@ stop_music() {
         kill "$metadata_pid" 2>/dev/null
         kill -9 "$metadata_pid" 2>/dev/null
         rm -f /tmp/bg_music_metadata.pid
-    fi
-
-    if [ -f "$PID_FILE" ]; then
-        local pid=$(cat "$PID_FILE")
-        if ps -p "$pid" > /dev/null 2>&1; then
-            echo "Stopping background music loop (PID: $pid)..."
-            rm -f "$STATUS_FILE"
-            pkill -P "$pid" 2>/dev/null
-            sleep 0.5
-            pkill -9 -P "$pid" 2>/dev/null
-            kill "$pid" 2>/dev/null
-
-            local count=0
-            while ps -p "$pid" > /dev/null 2>&1 && [ $count -lt 10 ]; do
-                sleep 0.5
-                count=$((count + 1))
-            done
-            ps -p "$pid" > /dev/null 2>&1 && kill -9 "$pid" 2>/dev/null
-            echo "Background music stopped"
-        fi
     fi
 
     # Kill any remaining loop scripts

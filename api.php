@@ -2083,14 +2083,14 @@ function fppBackgroundMusicSystemDiagnostics() {
     $backgroundMusicPlaylist = $pluginSettings['BackgroundMusicPlaylist'] ?? 'Not Set';
     $diagnostics .= "Background Music Playlist: " . $backgroundMusicPlaylist . "\n";
     
-    $backgroundMusicMode = $pluginSettings['BackgroundMusicMode'] ?? 'playlist';
+    $backgroundMusicMode = $pluginSettings['BackgroundMusicSource'] ?? 'playlist';
     $diagnostics .= "Background Music Mode: " . $backgroundMusicMode . "\n";
     
     if ($backgroundMusicMode === 'stream') {
-        $streamURL = $pluginSettings['StreamURL'] ?? 'Not Set';
+        $streamURL = $pluginSettings['BackgroundMusicStreamURL'] ?? 'Not Set';
         $diagnostics .= "Stream URL: " . $streamURL . "\n";
         
-        $streamPreset = $pluginSettings['StreamPreset'] ?? 'None';
+        $streamPreset = $pluginSettings['BackgroundMusicStreamPreset'] ?? 'None';
         $diagnostics .= "Stream Preset: " . $streamPreset . "\n";
     }
     

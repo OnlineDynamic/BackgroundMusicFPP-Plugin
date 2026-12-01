@@ -67,6 +67,9 @@ ElevenLabs TTS, header indicator, autostart.
 
 **FPP commands (`commands/`)** — `descriptions.json` declares commands shown in FPP's
 command list; each maps to a `.sh` (start-show, start/stop background music, play-psa, GPIO).
+fppd `waitpid()`s on command scripts on the thread that ran the command (e.g. a
+PLAYLIST_STARTED preset), so they must return fast. Start/stop background music hand off
+to `scripts/bg_music_command_worker.sh` (detached, flock-serialised, latest request wins) (#25).
 
 ## Adding a new setting — touch all of these
 

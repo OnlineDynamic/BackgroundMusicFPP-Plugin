@@ -855,6 +855,7 @@
                             <li><code>fadeTime</code> - Integer, fade duration in seconds</li>
                             <li><code>shuffleMusic</code> - String ("0" or "1"), shuffle enabled (playlist mode only)</li>
                             <li><code>enableCrossfade</code> - String ("0" or "1"), crossfade enabled (playlist mode only)</li>
+                            <li><code>audioBufferSize</code> - String, extra PipeWire buffering in frames ("0" = PipeWire default, "2048" = large)</li>
                             <li><code>crossfadeDuration</code> - Float (1.0-10.0), crossfade overlap in seconds</li>
                             <li>...and other configuration values including PSA settings and TTS configuration</li>
                         </ul>
@@ -1289,6 +1290,16 @@
                 <strong>Important:</strong> PSA announcements require ALSA software mixing (dmix). The plugin configures this automatically during installation, but you must stop/restart background music for changes to take effect.
             </div>
             
+            <h3>Background Music Crackles or Stutters</h3>
+            <p><strong>Problem:</strong> Background music sounds choppy or crackly, but the same file plays cleanly through FPP's own media playback (most often on low-power devices such as PocketBeagle 2 / BeagleBone)</p>
+            <p><strong>Solution:</strong></p>
+            <ul>
+                <li>Update to the latest plugin version. Older versions forced every track to 48&nbsp;kHz, so 44.1&nbsp;kHz music was resampled twice.</li>
+                <li>Set <strong>Audio Buffer Size</strong> to <strong>Large</strong> (Settings &rarr; Audio Output), then restart background music</li>
+                <li>Close the plugin status page while testing on very slow devices; it polls the player every 2 seconds</li>
+                <li>Generate <strong>System Diagnostics</strong> while music is playing. The PipeWire node table shows an <code>ERR</code> count per stream. A number that keeps rising means dropouts (xruns).</li>
+            </ul>
+
             <h3>Settings Not Saving</h3>
             <p><strong>Problem:</strong> Changes don't persist after clicking Save</p>
             <p><strong>Solution:</strong></p>

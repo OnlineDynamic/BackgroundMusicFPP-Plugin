@@ -214,12 +214,7 @@ echo $metadata_pid > "$METADATA_PID_FILE"
 while true; do
     [ ! -f "$STATUS_FILE" ] && break
 
-    gst-launch-1.0 -q \
-        souphttpsrc location="$STREAM_URL" \
-        ! decodebin ! audioconvert ! audioresample \
-        ! "audio/x-raw,rate=48000" \
-        ! pipewiresink target-object="$BGMUSIC_SINK" \
-            stream-properties="props,node.name=bgmusic_main,media.class=Stream/Output/Audio,application.name=BGMusic-Plugin" &
+    bgmusic_gst bgmusic_main souphttpsrc location="$STREAM_URL" &
     gst_pid=$!
     echo $gst_pid > "$GST_PID_FILE"
 
@@ -447,11 +442,7 @@ play_track_with_crossfade() {
     update_status "\$track_name" "\$duration" 0 "\$track_number" "\$total_tracks"
 
     # Launch GStreamer pipeline for main track
-    gst-launch-1.0 -q \\
-        filesrc location="\$media_file" ! decodebin ! audioconvert ! audioresample \\
-        ! "audio/x-raw,rate=48000" \\
-        ! pipewiresink target-object="\$BGMUSIC_SINK" \\
-            stream-properties="props,node.name=bgmusic_main,media.class=Stream/Output/Audio,application.name=BGMusic-Plugin" &
+    bgmusic_gst bgmusic_main filesrc location="\$media_file" &
     local player_pid=\$!
     echo "\$player_pid" > "\$GST_PID_FILE"
 
@@ -477,11 +468,7 @@ play_track_with_crossfade() {
         # Start crossfade when time reached
         if [ \$crossfade_started -eq 0 ] && [ \$crossfade_start_time -gt 0 ] && [ \$elapsed -ge \$crossfade_start_time ]; then
             crossfade_started=1
-            gst-launch-1.0 -q \\
-                filesrc location="\$next_media_file" ! decodebin ! audioconvert ! audioresample \\
-                ! "audio/x-raw,rate=48000" \\
-                ! pipewiresink target-object="\$BGMUSIC_SINK" \\
-                    stream-properties="props,node.name=bgmusic_crossfade,media.class=Stream/Output/Audio,application.name=BGMusic-Plugin" &
+            bgmusic_gst bgmusic_crossfade filesrc location="\$next_media_file" &
             next_player_pid=\$!
             echo "\$next_player_pid" > "\$GST_NEXT_PID_FILE"
             log_message "[CROSSFADE] Started next PID=\$next_player_pid file='\$(basename "\$next_media_file")'"
@@ -666,11 +653,7 @@ while true; do
         # Standard playback (no crossfade)
         update_status "\$track_name" "\$duration" 0 "\$track_number" "\$total_tracks"
 
-        gst-launch-1.0 -q \\
-            filesrc location="\$media_file" ! decodebin ! audioconvert ! audioresample \\
-            ! "audio/x-raw,rate=48000" \\
-            ! pipewiresink target-object="\$BGMUSIC_SINK" \\
-                stream-properties="props,node.name=bgmusic_main,media.class=Stream/Output/Audio,application.name=BGMusic-Plugin" &
+        bgmusic_gst bgmusic_main filesrc location="\$media_file" &
         player_pid=\$!
         echo "\$player_pid" > "\$GST_PID_FILE"
 

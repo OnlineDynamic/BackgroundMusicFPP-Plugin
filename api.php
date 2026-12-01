@@ -386,6 +386,7 @@ function fppBackgroundMusicStatus() {
             'backgroundMusicPlaylist' => $backgroundMusicPlaylist,
             'backgroundMusicStreamURL' => isset($pluginSettings['BackgroundMusicStreamURL']) ? $pluginSettings['BackgroundMusicStreamURL'] : '',
             'pipeWireInputGroup' => isset($pluginSettings['PipeWireInputGroup']) ? $pluginSettings['PipeWireInputGroup'] : 'default',
+            'audioBufferSize' => isset($pluginSettings['AudioBufferSize']) ? $pluginSettings['AudioBufferSize'] : '0',
             'showPlaylist' => $showPlaylist,
             'fadeTime' => isset($pluginSettings['FadeTime']) ? $pluginSettings['FadeTime'] : 5,
             'blackoutTime' => isset($pluginSettings['BlackoutTime']) ? $pluginSettings['BlackoutTime'] : 2,
@@ -2134,6 +2135,10 @@ function fppBackgroundMusicSystemDiagnostics() {
         $crossfadeDuration = $pluginSettings['CrossfadeDuration'] ?? '3';
         $diagnostics .= "Crossfade Duration: " . $crossfadeDuration . " seconds\n";
     }
+
+    $diagnostics .= "PipeWire Input Group: " . ($pluginSettings['PipeWireInputGroup'] ?? 'default') . "\n";
+    $audioBufferSize = $pluginSettings['AudioBufferSize'] ?? '0';
+    $diagnostics .= "Audio Buffer Size: " . ($audioBufferSize == '0' || $audioBufferSize === '' ? 'Default (PipeWire)' : $audioBufferSize . ' frames') . "\n";
     
     // PSA Settings
     $diagnostics .= "\n--- PSA SYSTEM SETTINGS ---\n";
@@ -2243,6 +2248,21 @@ function fppBackgroundMusicSystemDiagnostics() {
     // Check if PipeWire is running
     $pipewireRunning = exec("pidof pipewire >/dev/null && echo 'Yes' || echo 'No'");
     $diagnostics .= "\nPipeWire Running: " . $pipewireRunning . "\n";
+
+    if ($pipewireRunning === 'Yes') {
+        // The web server user can't open the PipeWire socket directly; use sudo
+        $pwEnv = "sudo -n env PIPEWIRE_REMOTE=/run/pipewire-fpp/pipewire-0";
+        // Graph clock settings (rate / quantum) — relevant to crackling reports (#24)
+        $pwClock = shell_exec("{$pwEnv} timeout 3 pw-metadata -n settings 0 2>/dev/null | grep -o \"key:'clock\\.[a-z.-]*' value:'[^']*'\" | sed \"s/key:'//; s/' value:'/ = /; s/'\$//\"");
+        if (!empty(trim((string)$pwClock))) {
+            $diagnostics .= "PipeWire Clock Settings:\n" . trim($pwClock) . "\n";
+        }
+        // Per-node snapshot; ERR column counts xruns (audio dropouts)
+        $pwTop = shell_exec("{$pwEnv} timeout 5 pw-top -b -n 2 2>/dev/null | awk '/^S +ID/{n++} n==2'");
+        if (!empty(trim((string)$pwTop))) {
+            $diagnostics .= "PipeWire Nodes (pw-top, ERR = xruns):\n" . rtrim($pwTop) . "\n";
+        }
+    }
     
     // === RECENT LOG ENTRIES ===
     $diagnostics .= "\n--- RECENT LOG ENTRIES (Last 20 lines) ---\n";

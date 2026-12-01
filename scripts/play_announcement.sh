@@ -91,12 +91,7 @@ EOF
 (
     trap 'kill $PSA_PID 2>/dev/null' TERM INT
     # Play PSA through its own GStreamer pipeline with a distinct node name
-    gst-launch-1.0 -q \
-        filesrc location="$ANNOUNCEMENT_FILE" \
-        ! decodebin ! audioconvert ! audioresample \
-        ! "audio/x-raw,rate=48000" \
-        ! pipewiresink target-object="$BGMUSIC_SINK" \
-            stream-properties="props,node.name=bgmusic_psa,media.class=Stream/Output/Audio,application.name=BGMusic-Plugin" &
+    bgmusic_gst bgmusic_psa filesrc location="$ANNOUNCEMENT_FILE" &
     PSA_PID=$!
     echo "$PSA_PID" > "/tmp/announcement_gst.pid"
 

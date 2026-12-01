@@ -539,6 +539,17 @@ $allSequences = getSequences();
                         <small>Which PipeWire input group to route background music through. "Same as FPP" uses FPP's own default output.</small>
                     </td>
                 </tr>
+                <tr>
+                    <td class="label">Audio Buffer Size:</td>
+                    <td class="value">
+                        <?php $savedBufferSize = isset($pluginSettings['AudioBufferSize']) ? $pluginSettings['AudioBufferSize'] : '0'; ?>
+                        <select name="AudioBufferSize" id="AudioBufferSize">
+                            <option value="0" <?php echo ($savedBufferSize != '2048') ? 'selected' : ''; ?>>Default (PipeWire)</option>
+                            <option value="2048" <?php echo ($savedBufferSize == '2048') ? 'selected' : ''; ?>>Large (2048 frames, ~43 ms)</option>
+                        </select>
+                        <small>Use Large if background music crackles or stutters on a low-power device (e.g. PocketBeagle / BeagleBone) while FPP's own media playback is clean. Adds a little latency. Takes effect on the next track (or restart the music).</small>
+                    </td>
+                </tr>
             </table>
 
             <!-- Main Show Configuration -->
@@ -1187,6 +1198,7 @@ $allSequences = getSequences();
                 'BackgroundMusicPlaylist': $('#BackgroundMusicPlaylist').val(),
                 'BackgroundMusicStreamURL': streamURL,
                 'PipeWireInputGroup': $('#PipeWireInputGroup').val(),
+                'AudioBufferSize': $('#AudioBufferSize').val() || '0',
                 'ShowPlaylist': $('#ShowPlaylist').val(),
                 'FadeTime': $('#FadeTime').val(),
                 'BlackoutTime': $('#BlackoutTime').val(),

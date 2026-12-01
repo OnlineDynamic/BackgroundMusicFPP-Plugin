@@ -85,6 +85,7 @@ The installer now deploys a **self-contained PipeWire stack** for the `fpp` user
 - If audio ever drops out, run `scripts/start_pipewire.sh` via SSH or reinstall the plugin to restart the stack
 - When changing the physical audio device in FPP settings, rerun the installer (or `start_pipewire.sh`) so PipeWire reconnects to the new sink
 - Keep ffmpeg installed; the PSA pipeline depends on it for on-the-fly conversions
+- On low-power devices (PocketBeagle 2, BeagleBone) where background music crackles but FPP's own media is clean, set **Audio Buffer Size** to **Large** (Settings → Audio Output). This stores `AudioBufferSize=2048` in the plugin config.
 
 ### Automatic Update Notifications
 
